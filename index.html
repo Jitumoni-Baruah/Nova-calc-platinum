@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA-Calc Platinum | Jitumoni & Team💖</title>
+    <style>
+        :root {
+            --bg: #1a1a1a;
+            --calc-body: #d1d9e6;
+            --screen-bg: #9eb5b1;
+            --btn-num: #e0e5ec;
+            --btn-op: #f39c12;
+            --btn-sci: #34495e;
+            --accent: #d35400;
+            --shadow-light: #ffffff;
+            --shadow-dark: #b8b9be;
+        }
+
+        [data-theme="dark"] {
+            --bg: #050505;
+            --calc-body: #1a1a1a;
+            --screen-bg: #0a0a0a;
+            --btn-num: #222;
+            --btn-op: #d35400;
+            --btn-sci: #333;
+            --shadow-light: #2a2a2a;
+            --shadow-dark: #000;
+        }
+
+        body {
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            transition: 0.3s;
+            flex-direction: column;
+        }
+
+        .user-greet { margin-bottom: 10px; color: #aaa; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .user-greet span { color: var(--btn-op); }
+
+        /* 3D Neumorphic Body */
+        .calculator {
+            background: var(--calc-body);
+            width: 420px;
+            padding: 25px;
+            border-radius: 40px;
+            box-shadow: 20px 20px 60px var(--shadow-dark), -10px -10px 40px var(--shadow-light);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+        }
+
+        /* Branding */
+        .brand-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+        }
+        .brand-name { font-weight: 900; color: #444; font-size: 1.1rem; }
+        .controls button {
+            background: var(--btn-num); border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer;
+            box-shadow: 2px 2px 5px var(--shadow-dark), -2px -2px 5px var(--shadow-light); font-size: 10px;
+        }
+
+        /* The Screen */
+        .screen {
+            background: var(--screen-bg);
+            height: 160px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            box-shadow: inset 5px 5px 10px rgba(0,0,0,0.4), inset -5px -5px 10px rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: #1a1a1a;
+            overflow: hidden;
+        }
+
+        [data-theme="dark"] .screen { color: #0f0; text-shadow: 0 0 5px #0f0; }
+
+        #step-view { font-size: 13px; opacity: 0.7; font-family: monospace; min-height: 40px; text-align: left; white-space: pre-line; }
+        #frac-view { font-size: 14px; font-weight: bold; text-align: right; color: var(--accent); margin-bottom: 5px; }
+        #main-view { font-size: 40px; font-weight: bold; text-align: right; font-family: 'Courier New', monospace; }
+
+        /* Button Grid */
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+        button {
+            height: 45px; border: none; border-radius: 10px; font-weight: bold; font-size: 12px;
+            background: var(--btn-num); color: #333; cursor: pointer;
+            box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+            transition: all 0.1s ease;
+        }
+
+        [data-theme="dark"] button { color: #eee; }
+
+        button:active {
+            box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+            transform: translateY(2px);
+        }
+
+        .btn-sci { background: var(--btn-sci); color: white !important; font-size: 10px; }
+        .btn-op { background: var(--btn-op); color: white !important; }
+        .btn-ac { background: #c0392b; color: white !important; }
+        .btn-eq { background: var(--btn-op); grid-column: span 2; font-size: 20px; }
+
+        /* History Sidebar (Hidden/Toggle) */
+        #history-panel {
+            display: none; position: fixed; right: 20px; top: 20px; width: 250px; height: 80vh;
+            background: var(--calc-body); border-radius: 20px; padding: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow-y: auto; z-index: 100;
+        }
+        .hist-item { border-bottom: 1px solid #ccc; padding: 8px 0; font-size: 12px; cursor: pointer; }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="user-greet">SYSTEM ARCHITECT: <span id="USER">Jitumoni💖</span></div>
+
+    <div class="calculator">
+        <div class="brand-header">
+            <div class="brand-name">NOVA-Calc <small>PLATINUM</small></div>
+            <div class="controls">
+                <button onclick="toggleUnit()" id="unit-btn">DEG</button>
+                <button onclick="toggleTheme()">🌓</button>
+                <button onclick="toggleHist()">HIST</button>
+            </div>
+        </div>
+
+        <div class="screen">
+            <div id="step-view">Ready.</div>
+            <div id="frac-view"></div>
+            <div id="main-view">0</div>
+        </div>
+
+        <div class="grid">
+            <button class="btn-sci" onclick="add('sin(')">sin</button>
+            <button class="btn-sci" onclick="add('cos(')">cos</button>
+            <button class="btn-sci" onclick="add('tan(')">tan</button>
+            <button class="btn-sci" onclick="add('log(')">log</button>
+            <button class="btn-sci" onclick="add('ln(')">ln</button>
+
+            <button class="btn-sci" onclick="add('sqrt(')">√</button>
+            <button class="btn-sci" onclick="add('Math.PI')">π</button>
+            <button class="btn-sci" onclick="add('**')">xʸ</button>
+            <button class="btn-sci" onclick="add('(')">(</button>
+            <button class="btn-sci" onclick="add(')')">)</button>
+
+            <button class="btn-sci" onclick="solveQuad()">x²</button>
+            <button class="btn-sci" onclick="solveDet()">Det</button>
+            <button class="btn-sci" onclick="factorial()">n!</button>
+            <button class="btn-sci" onclick="add('%')">%</button>
+            <button class="btn-ac" onclick="fullClear()">AC</button>
+
+            <button onclick="add('7')">7</button>
+            <button onclick="add('8')">8</button>
+            <button onclick="add('9')">9</button>
+            <button class="btn-op" onclick="add('/')">÷</button>
+            <button class="btn-sci" onclick="back()">DEL</button>
+
+            <button onclick="add('4')">4</button>
+            <button onclick="add('5')">5</button>
+            <button onclick="add('6')">6</button>
+            <button class="btn-op" onclick="add('*')">×</button>
+            <button class="btn-op" onclick="add('-')">−</button>
+
+            <button onclick="add('1')">1</button>
+            <button onclick="add('2')">2</button>
+            <button onclick="add('3')">3</button>
+            <button class="btn-op" onclick="add('+')">+</button>
+            <button class="btn-sci" onclick="add('Math.abs(')">mod</button>
+
+            <button onclick="add('0')">0</button>
+            <button onclick="add('.')">.</button>
+            <button class="btn-sci" onclick="add('**2')">x²</button>
+            <button class="btn-eq" onclick="solve()">=</button>
+        </div>
+    </div>
+
+    <div id="history-panel">
+        <h3 style="color: #333;">History</h3>
+        <div id="hist-list"></div>
+        <button onclick="clearHist()" style="background:#c0392b; color:white; width:100%; margin-top:10px;">Clear All</button>
+    </div>
+
+    <script>
+        let exp = '';
+        let isDeg = true;
+        const mainV = document.getElementById('main-view');
+        const stepV = document.getElementById('step-view');
+        const fracV = document.getElementById('frac-view');
+
+        window.onload = () => {
+            let name = localStorage.getItem('nova_user') || prompt("Enter Name:");
+            localStorage.setItem('nova_user', name);
+            document.getElementById('user-span').innerText = name.toUpperCase();
+            updateHistUI();
+        };
+
+        function add(v) { exp += v; render(); }
+        function back() { exp = exp.slice(0, -1); render(); }
+        function fullClear() { exp = ''; stepV.innerText = 'Cleared'; fracV.innerText = ''; render(); }
+        
+        function render() {
+            mainV.innerText = exp.replace(/Math\./g,'').replace(/\*\*/g,'^').replace(/\*/g,'×').replace(/\//g,'÷') || '0';
+        }
+
+        // Precision Calculation
+        function solve() {
+            try {
+                let s = exp;
+                const toRad = (x) => x * Math.PI / 180;
+                const sin = (x) => isDeg ? Math.sin(toRad(x)) : Math.sin(x);
+                const cos = (x) => isDeg ? Math.cos(toRad(x)) : Math.cos(x);
+                const tan = (x) => isDeg ? Math.tan(toRad(x)) : Math.tan(x);
+                const log = (x) => Math.log10(x);
+                const ln = (x) => Math.log(x);
+                const abs = (x) => Math.abs(x);
+                const sqrt = (x) => Math.sqrt(x);
+
+                let open = (s.match(/\(/g) || []).length;
+                let close = (s.match(/\)/g) || []).length;
+                s += ')'.repeat(Math.max(0, open-close));
+
+                let res = eval(s);
+                res = Number(Math.round(res + 'e10') + 'e-10');
+
+                // Step & Fraction
+                stepV.innerText = mainV.innerText + " =";
+                fracV.innerText = res % 1 !== 0 ? toFrac(res) : "";
+                
+                let histStr = mainV.innerText + " = " + res;
+                saveHist(histStr);
+
+                mainV.innerText = res;
+                exp = res.toString();
+            } catch(e) { mainV.innerText = "Error"; }
+        }
+
+        function toFrac(n) {
+            let df = 1, top = n, bot = 1;
+            while (df < 1000000 && Math.abs(Math.round(top) - top) > 0.0001) { df *= 10; top = n * df; bot = df; }
+            const gcd = (a, b) => b ? gcd(b, a % b) : a;
+            let common = gcd(Math.round(top), bot);
+            return `[ ${Math.round(top)/common} / ${bot/common} ]`;
+        }
+
+        // Advanced Handlers
+        function solveQuad() {
+            let a = prompt("a:"), b = prompt("b:"), c = prompt("c:");
+            let d = b*b - 4*a*c;
+            stepV.innerText = `Solving: ${a}x² + ${b}x + ${c} = 0\nD = ${d}`;
+            if(d<0) mainV.innerText = "Complex";
+            else mainV.innerText = `x1=${(-b+Math.sqrt(d))/(2*a)}, x2=${(-b-Math.sqrt(d))/(2*a)}`;
+        }
+
+        function solveDet() {
+            let a = prompt("a11:"), b = prompt("a12:"), c = prompt("a21:"), d = prompt("a22:");
+            let res = (a*d) - (b*c);
+            stepV.innerText = `Det of [${a},${b}|${c},${d}]`;
+            mainV.innerText = res;
+        }
+
+        function factorial() {
+            let n = parseInt(mainV.innerText), f = 1;
+            for(let i=1; i<=n; i++) f *= i;
+            mainV.innerText = f; exp = f.toString();
+        }
+
+        // Persistence
+        function saveHist(s) {
+            let h = JSON.parse(localStorage.getItem('nova_h') || "[]");
+            h.unshift(s); localStorage.setItem('nova_h', JSON.stringify(h.slice(0,20)));
+            updateHistUI();
+        }
+
+        function updateHistUI() {
+            const list = document.getElementById('hist-list');
+            let h = JSON.parse(localStorage.getItem('nova_h') || "[]");
+            list.innerHTML = h.map(i => `<div class="hist-item">${i}</div>`).join('');
+        }
+
+        function clearHist() { localStorage.removeItem('nova_h'); updateHistUI(); }
+        function toggleHist() { const p = document.getElementById('history-panel'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; }
+        function toggleTheme() { document.body.setAttribute('data-theme', document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
+        function toggleUnit() { isDeg = !isDeg; document.getElementById('unit-btn').innerText = isDeg ? 'DEG' : 'RAD'; }
+
+        // Keyboard Support
+        document.addEventListener('keydown', (e) => {
+            if(e.key >= '0' && e.key <= '9' || ['+','-','*','/','(',')','.'].includes(e.key)) add(e.key);
+            if(e.key === 'Enter') { e.preventDefault(); solve(); }
+            if(e.key === 'Backspace') { e.preventDefault(); back(); }
+        });
+    </script>
+</body>
+</html>
